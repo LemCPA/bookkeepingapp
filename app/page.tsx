@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/utils'
 import { createAuthenticatedFetch, getStoredUser } from '@/lib/auth'
 import { SUBSCRIPTION_PLANS } from '@/lib/billing-utils'
 import TransactionUsage from '@/components/TransactionUsage'
+import { TRIAL_DAYS } from '@/lib/pricing-tiers'
 
 interface DashboardData {
   period: string
@@ -86,7 +87,7 @@ function LandingPage() {
               href="/signup"
               className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition"
             >
-              Start Your 7-Day Trial
+              Start Your {TRIAL_DAYS}-Day Trial
             </Link>
             <Link
               href="/login"
@@ -95,7 +96,7 @@ function LandingPage() {
               Sign In
             </Link>
           </div>
-          <p className="text-sm mt-4 opacity-80">✅ 7-day free trial. Then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month based on what you need.</p>
+          <p className="text-sm mt-4 opacity-80">✅ {TRIAL_DAYS}-day free trial. Then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month based on what you need.</p>
         </div>
       </section>
 
@@ -274,7 +275,7 @@ function LandingPage() {
               href="/signup"
               className="block w-full text-center border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg font-semibold transition"
             >
-              Start Your 7-Day Trial
+              Start Your {TRIAL_DAYS}-Day Trial
             </Link>
           </div>
 
@@ -309,7 +310,7 @@ function LandingPage() {
               href="/signup"
               className="block w-full text-center bg-white text-blue-600 hover:bg-gray-100 px-4 py-3 rounded-lg font-bold transition"
             >
-              Start Your 7-Day Trial
+              Start Your {TRIAL_DAYS}-Day Trial
             </Link>
           </div>
 
@@ -337,7 +338,7 @@ function LandingPage() {
               href="/signup"
               className="block w-full text-center border-2 border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-3 rounded-lg font-semibold transition"
             >
-              Start Your 7-Day Trial
+              Start Your {TRIAL_DAYS}-Day Trial
             </Link>
           </div>
         </div>
@@ -392,13 +393,13 @@ function LandingPage() {
       <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg py-16 px-8 text-center mt-12">
         <h2 className="text-4xl font-bold mb-4">Stop Leaving Deductions on the Table</h2>
         <p className="text-xl mb-8 opacity-95">
-          Snap your receipts today. Track GST. Prepare your T2125 months early. Try it free for 7 days, then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month.
+          Snap your receipts today. Track GST. Prepare your T2125 months early. Try it free for {TRIAL_DAYS} days, then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month.
         </p>
         <Link
           href="/signup"
           className="bg-white text-blue-600 hover:bg-gray-100 px-10 py-4 rounded-lg font-bold text-lg transition inline-block"
         >
-          Start Your 7-Day Trial
+          Start Your {TRIAL_DAYS}-Day Trial
         </Link>
         <p className="text-sm mt-6 opacity-80">
           Trusted by Canadian sole proprietors, freelancers, and self-employed professionals. CRA-compliant. Built in Canada. 🍁
@@ -567,6 +568,7 @@ function Dashboard({ data }: { data: DashboardData }) {
 export default function Home() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
+  const [hasStoredUser, setHasStoredUser] = useState(false)
   const [user, setUser] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -576,6 +578,7 @@ export default function Home() {
         // Check if user is logged in
         const storedUser = getStoredUser()
         setUser(storedUser)
+        setHasStoredUser(!!storedUser)
 
         if (!storedUser) {
           setLoading(false)
@@ -610,7 +613,9 @@ export default function Home() {
     fetchDashboard()
   }, [])
 
-  if (loading) {
+  // Only signed-in users wait for the dashboard. Visitors (and search engines,
+  // which see the server render) get the landing page straight away.
+  if (loading && hasStoredUser) {
     return (
       <div className="space-y-2">
         <h1 className="text-3xl font-bold text-gray-900">Loading...</h1>

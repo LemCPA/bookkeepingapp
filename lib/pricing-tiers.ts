@@ -1,9 +1,12 @@
 /**
  * Pricing tiers and transaction limits for the bookkeeping app
- * Free: 7-day trial, 20 transaction limit
+ * Free: trial (length from NEXT_PUBLIC_TRIAL_DURATION_DAYS, default 14), 20 transaction limit
  * Starter: $12/month, 30 uploads/month
  * Growth: $24/month, 200 uploads/month
  */
+
+/** Free-trial length in days. Set NEXT_PUBLIC_TRIAL_DURATION_DAYS in Vercel; defaults to 14. */
+export const TRIAL_DAYS = parseInt(process.env.NEXT_PUBLIC_TRIAL_DURATION_DAYS || process.env.TRIAL_DURATION_DAYS || '14', 10) || 14
 
 export type PlanType = 'free' | 'starter' | 'growth'
 
@@ -27,14 +30,14 @@ export const PRICING_TIERS: Record<PlanType, PricingTier> = {
     interval: 'trial',
     transactionLimit: 20,
     monthlyLimit: false, // Trial limit is cumulative
-    trialDays: 7,
+    trialDays: TRIAL_DAYS,
     monthlyPrice: 0,
     features: [
       'Receipt scanning',
       'Transaction tracking',
       'Monthly profit view',
       'Basic reports',
-      '7-day access',
+      `${TRIAL_DAYS}-day access`,
     ],
   },
   starter: {
@@ -99,12 +102,12 @@ export function hasMonthlyLimit(plan?: string): boolean {
 }
 
 /**
- * Get trial end date (7 days from user creation)
+ * Get trial end date (TRIAL_DAYS from user creation)
  */
 export function getTrialEndDate(createdAt: string): Date {
   const created = new Date(createdAt)
   const trialEnd = new Date(created)
-  trialEnd.setDate(trialEnd.getDate() + 7)
+  trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS)
   return trialEnd
 }
 

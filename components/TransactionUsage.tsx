@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { getPricingTier, isTrialExpired, getDaysRemainingInTrial, getCurrentMonth } from '@/lib/pricing-tiers'
+import { getPricingTier, isTrialExpired, getDaysRemainingInTrial, getCurrentMonth, TRIAL_DAYS } from '@/lib/pricing-tiers'
 
 interface TransactionUsageProps {
   plan?: string
@@ -93,7 +93,7 @@ export default function TransactionUsage({
         <div className="bg-red-100 border border-red-300 rounded p-3 mb-3">
           <p className="text-red-800 text-sm font-medium">🚨 Trial Period Ended</p>
           <p className="text-red-700 text-xs mt-1">
-            Your 7-day free trial has ended. Upgrade to continue using the app.
+            Your {TRIAL_DAYS}-day free trial has ended. Upgrade to continue using the app.
           </p>
         </div>
       )}
@@ -131,7 +131,7 @@ export default function TransactionUsage({
       <div className="mt-3 pt-3 border-t border-gray-300 text-xs text-gray-600">
         {plan === 'free' && (
           <p>
-            Free tier includes 20 transactions during your 7-day trial.{' '}
+            Free tier includes 20 transactions during your {TRIAL_DAYS}-day trial.{' '}
             <Link href="/pricing" className="text-blue-600 hover:text-blue-800 font-medium">
               See pricing →
             </Link>

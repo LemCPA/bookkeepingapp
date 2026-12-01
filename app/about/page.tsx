@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { TRIAL_DAYS } from '@/lib/pricing-tiers'
 
 export default function AboutPage() {
   return (
@@ -104,13 +105,13 @@ export default function AboutPage() {
               Ready to Get Organized?
             </h2>
             <p className="text-lg mb-6 opacity-95">
-              Try BookkeepingApp free for 7 days. No credit card required.
+              Try BookkeepingApp free for {TRIAL_DAYS} days. No credit card required.
             </p>
             <Link
               href="/signup"
               className="inline-block bg-white text-blue-600 hover:bg-slate-100 px-8 py-3 rounded-lg font-semibold transition"
             >
-              Start Your 7-Day Trial
+              Start Your {TRIAL_DAYS}-Day Trial
             </Link>
           </section>
         </div>
