@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
-import { isTrialExpired, getDaysRemainingInTrial } from '@/lib/pricing-tiers'
+import { isTrialExpired, getDaysRemainingInTrial, TRIAL_DAYS } from '@/lib/pricing-tiers'
 import { SUBSCRIPTION_PLANS } from '@/lib/billing-utils'
 
 interface UpgradePreview {
@@ -480,7 +480,7 @@ export default function PricingPage() {
           <div className="bg-red-50 border border-red-300 rounded-lg p-4 mb-8 max-w-2xl mx-auto">
             <p className="text-red-800 font-semibold">🚨 Trial Period Ended</p>
             <p className="text-red-700 text-sm mt-1">
-              Your 7-day free trial has ended. Upgrade now to continue using BookKeep.
+              Your {TRIAL_DAYS}-day free trial has ended. Upgrade now to continue using BookKeep.
             </p>
           </div>
         )}

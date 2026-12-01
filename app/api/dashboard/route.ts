@@ -3,6 +3,7 @@ import { getDb } from '@/lib/db'
 import { formatDate } from '@/lib/utils'
 import { getUserIdFromRequest, getUserEmailFromRequest } from '@/lib/auth-server'
 import { getSubscriptionFromSupabase, emailToUuid, supabase } from '@/lib/supabase-db'
+import { isOwnerEmail } from '@/lib/owner-access'
 
 export async function GET(request: NextRequest) {
   try {
@@ -84,6 +85,11 @@ export async function GET(request: NextRequest) {
         currentPlan = formatted
       }
     }
+    // Owner/staff accounts (OWNER_EMAILS) always have full access
+    if (currentPlan === 'free' && isOwnerEmail(userEmail)) {
+      currentPlan = 'Growth'
+    }
+
     const { searchParams } = new URL(request.url)
     const period = searchParams.get('period') || 'month' // month, year, all
 

@@ -3,6 +3,8 @@ import { getUserIdFromRequest, getUserEmailFromRequest } from '@/lib/auth-server
 import { emailToUuid, supabase } from '@/lib/supabase-db'
 import { getPlan, getSubscriptionStatus } from '@/lib/billing-utils'
 import Stripe from 'stripe'
+import { TRIAL_DAYS } from '@/lib/pricing-tiers'
+import { isOwnerEmail } from '@/lib/owner-access'
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,6 +12,19 @@ export async function GET(request: NextRequest) {
     const userEmail = getUserEmailFromRequest(request)
     if (!userId || !userEmail) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // Owner/staff accounts (OWNER_EMAILS) always have full access
+    if (isOwnerEmail(userEmail)) {
+      return NextResponse.json({
+        plan: 'growth',
+        status: 'active',
+        isTrialing: false,
+        isActive: true,
+        trial_end_date: null,
+        daysRemaining: 0,
+        isOwner: true,
+      })
     }
 
     const userUuid = emailToUuid(userEmail)
@@ -41,7 +56,7 @@ export async function GET(request: NextRequest) {
 
       stripeCustomerId = user?.stripe_customer_id
       if (!stripeCustomerId) {
-        // User is on free plan - check if they're in 7-day trial
+        // User is on free plan - check if they're still in the free trial
         const { data: userData } = await supabase
           .from('users')
           .select('created_at')
@@ -50,14 +65,14 @@ export async function GET(request: NextRequest) {
 
         const createdAt = userData?.created_at ? new Date(userData.created_at) : null
         const now = new Date()
-        const daysSinceSignup = createdAt ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)) : 8
-        const isInTrial = daysSinceSignup < 7
+        const daysSinceSignup = createdAt ? Math.floor((now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)) : TRIAL_DAYS + 1
+        const isInTrial = daysSinceSignup < TRIAL_DAYS
 
-        // Calculate trial end date (7 days from signup)
+        // Calculate trial end date (TRIAL_DAYS from signup)
         let trialEndDate = null
         if (createdAt && isInTrial) {
           const trialEnd = new Date(createdAt)
-          trialEnd.setDate(trialEnd.getDate() + 7)
+          trialEnd.setDate(trialEnd.getDate() + TRIAL_DAYS)
           trialEndDate = trialEnd.toISOString()
         }
 
@@ -67,7 +82,7 @@ export async function GET(request: NextRequest) {
           isTrialing: isInTrial,
           isActive: false,
           trial_end_date: trialEndDate,
-          daysRemaining: isInTrial ? 7 - daysSinceSignup : 0,
+          daysRemaining: isInTrial ? TRIAL_DAYS - daysSinceSignup : 0,
         })
       }
     }
