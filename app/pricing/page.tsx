@@ -849,7 +849,7 @@ export default function PricingPage() {
           {!isLoggedIn && (
             <div className="bg-blue-50 rounded-lg p-8">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">Ready to get started?</h2>
-              <p className="text-slate-600 mb-6">Try BookKeep free for 7 days. No credit card required.</p>
+              <p className="text-slate-600 mb-6">Try BookKeep free for {TRIAL_DAYS} days. No credit card required.</p>
               <Link
                 href="/login"
                 className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700"

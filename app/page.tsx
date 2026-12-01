@@ -393,7 +393,7 @@ function LandingPage() {
       <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg py-16 px-8 text-center mt-12">
         <h2 className="text-4xl font-bold mb-4">Stop Leaving Deductions on the Table</h2>
         <p className="text-xl mb-8 opacity-95">
-          Snap your receipts today. Track GST. Prepare your T2125 months early. Try it free for 7 days, then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month.
+          Snap your receipts today. Track GST. Prepare your T2125 months early. Try it free for {TRIAL_DAYS} days, then ${SUBSCRIPTION_PLANS.starter?.price || 11}-{SUBSCRIPTION_PLANS.growth?.price || 21}/month.
         </p>
         <Link
           href="/signup"
